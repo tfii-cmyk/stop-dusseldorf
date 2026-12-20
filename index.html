@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d0b">
+<title>STOP Düsseldorf</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d0b;color:#e5ffe9;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#101a14;border-bottom:2px solid #35e875}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#42f580}
+.sub{color:#9cb9a3;font-size:13px;margin-top:5px}
+main{padding:16px;max-width:650px;margin:auto}
+.panel{background:#101a14;border:1px solid #244832;border-radius:12px;padding:17px;margin-bottom:15px}
+h2{font-size:18px;margin:0 0 12px;color:#72f69c}
+.stop{font-size:24px;font-weight:bold;margin:5px 0}
+.demo{color:#ffc85c;font-size:12px;font-weight:bold;letter-spacing:1px}
+.notice{font-size:12px;color:#ffc85c;margin-top:10px}
+.departure{display:grid;grid-template-columns:65px 1fr 65px;gap:8px;align-items:center;padding:15px 0;border-bottom:1px solid #294332}
+.line{font-size:21px;font-weight:bold;color:#69f795}
+.destination{font-size:15px}
+.platform{font-size:11px;color:#a6c4ae;margin-top:4px}
+.time{text-align:right;font-size:23px;font-weight:bold;color:#8cffac}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:15px 0}
+nav button,button{background:#183222;border:1px solid #39784e;color:#b9ffca;padding:12px 5px;border-radius:9px;font-weight:bold}
+nav button.active{background:#27633b;color:white}
+button:active{opacity:.7}
+footer{text-align:center;color:#718a77;font-size:11px;padding:20px}
+.hidden{display:none}
+.setting{padding:12px 0;border-bottom:1px solid #294332}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">STOP DÜSSELDORF</div>
+ <div class="sub">DIGITAL TRANSPORT BOARD · VRR</div>
+</header>
+<main>
+ <div class="panel">
+  <div class="demo">● MODALITÀ DEMO · DATI NON REALI</div>
+  <div class="stop" id="stopName">D-Haeselerstraße</div>
+  <div class="sub" id="dateText">Tabellone delle partenze</div>
+ </div>
+
+ <nav>
+  <button class="active" onclick="showPage('home',this)">Home</button>
+  <button onclick="showPage('map',this)">Mappa</button>
+  <button onclick="showPage('fav',this)">★</button>
+  <button onclick="showPage('settings',this)">⚙</button>
+ </nav>
+
+ <section id="home">
+  <div class="panel">
+   <h2>Prossime partenze</h2>
+   <div class="departure">
+    <div class="line">U71</div>
+    <div><div class="destination">Düsseldorf Hbf</div><div class="platform">Stadtbahn · Demo</div></div>
+    <div class="time">3 min</div>
+   </div>
+   <div class="departure">
+    <div class="line">701</div>
+    <div><div class="destination">Benrath</div><div class="platform">Tram · Demo</div></div>
+    <div class="time">7 min</div>
+   </div>
+   <div class="departure">
+    <div class="line">756</div>
+    <div><div class="destination">Erkrath</div><div class="platform">Bus · Demo</div></div>
+    <div class="time">12 min</div>
+   </div>
+   <div class="departure">
+    <div class="line">758</div>
+    <div><div class="destination">Düsseldorf Hbf</div><div class="platform">Bus · Demo</div></div>
+    <div class="time">18 min</div>
+   </div>
+   <div class="notice">Attenzione: questi orari sono inventati per la dimostrazione. Non usarli per viaggiare.</div>
+  </div>
+ </section>
+
+ <section id="map" class="hidden">
+  <div class="panel">
+   <h2>Mappa</h2>
+   <p>La funzione di localizzazione sarà aggiunta in una prossima versione.</p>
+   <button onclick="locate()">Trova la mia posizione</button>
+   <p id="locationText" class="sub"></p>
+  </div>
+ </section>
+
+ <section id="fav" class="hidden">
+  <div class="panel">
+   <h2>Fermate preferite</h2>
+   <p>D-Haeselerstraße</p>
+   <button onclick="saveFavorite()">★ Salva fermata</button>
+   <p id="favText" class="sub"></p>
+  </div>
+ </section>
+
+ <section id="settings" class="hidden">
+  <div class="panel">
+   <h2>Impostazioni</h2>
+   <div class="setting">Lingua</div>
+   <button onclick="setLanguage('it')">Italiano</button>
+   <button onclick="setLanguage('de')">Deutsch</button>
+   <div class="setting">Cambio automatico fermata: 300 metri</div>
+   <div class="sub">La localizzazione automatica sarà attivata in una prossima versione.</div>
+  </div>
+ </section>
+</main>
+<footer>STOP Düsseldorf · Versione dimostrativa</footer>
+
+<script>
+function showPage(id,btn){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+function locate(){
+ const t=document.getElementById('locationText');
+ if(!navigator.geolocation){t.textContent='Localizzazione non disponibile.';return;}
+ t.textContent='Richiesta posizione in corso...';
+ navigator.geolocation.getCurrentPosition(
+ p=>t.textContent='Posizione rilevata. La funzione di cambio fermata arriverà in una prossima versione.',
+ e=>t.textContent='Non è stato possibile ottenere la posizione.'
+ );
+}
+function saveFavorite(){
+ localStorage.setItem('stopFavorite','D-Haeselerstraße');
+ document.getElementById('favText').textContent='Fermata salvata su questo dispositivo.';
+}
+function setLanguage(lang){
+ document.documentElement.lang=lang;
+ alert(lang==='it'?'Lingua italiana selezionata':'Deutsche Sprache ausgewählt');
+}
+document.getElementById('dateText').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+</script>
+</body>
+</html>
